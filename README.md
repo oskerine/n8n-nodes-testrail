@@ -106,6 +106,13 @@ The API logic lives in [`core/`](core): a client with an injected transport (no 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [TestRail API reference](https://support.testrail.com/hc/en-us/sections/7077185274644-API-reference)
 
+## Related Oskerine packages
+
+Each package works on its own; together they cover a full sign-up test in an n8n workflow.
+
+- [n8n-nodes-qa-toolkit](https://github.com/oskerine/n8n-nodes-qa-toolkit) — validate JSON Schema, compare responses by record ID and check latency.
+- [n8n-nodes-mailosaur](https://github.com/oskerine/n8n-nodes-mailosaur) — wait for test emails and SMS, extract verification codes and magic links.
+
 ## License
 
 [MIT](LICENSE) © Al Tikhonou
