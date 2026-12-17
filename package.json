@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-testrail",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "TestRail node for n8n: manage projects, suites, sections, cases, runs, plans and milestones, and report test results (including bulk results from CI)",
 	"license": "MIT",
 	"homepage": "https://github.com/oskerine/n8n-nodes-testrail#readme",

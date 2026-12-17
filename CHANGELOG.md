@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-17)
+
+- Fixed the users picker, which was empty for projects without a per-project user list; it now falls back to all users.
+- Removed scaffold notes from the repository.
+- CI runs on Node.js 22 and 24.
+- Publish workflow: npm trusted publishing (OIDC) with provenance, npm >= 11.5.1, no npm token.
+
 ## 0.1.0 (2026-12-17)
 
 First release.
