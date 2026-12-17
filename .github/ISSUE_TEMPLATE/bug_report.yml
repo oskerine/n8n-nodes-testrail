@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report! Please remove secrets and personal data from workflow JSON before pasting it.
+  - type: dropdown
+    id: node
+    attributes:
+      label: Resource
+      options: [Project, Suite, Section, Case, Run, Test, Result, Plan, Milestone, Credential, Other / package]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce (a minimal workflow JSON is ideal)
+      render: json
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: n8n 2.50.0, n8n-nodes-testrail 0.1.0, self-hosted Docker
+    validations:
+      required: true

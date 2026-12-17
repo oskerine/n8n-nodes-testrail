@@ -1,0 +1,234 @@
+{
+  "name": "TestRail: case lifecycle",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "resource": "section",
+        "operation": "create",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_PROJECT_ID"
+        },
+        "name": "n8n example",
+        "additionalFields": {}
+      },
+      "name": "Create Section",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "id": "create-section",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "case",
+        "operation": "create",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_PROJECT_ID"
+        },
+        "suiteId": "YOUR_SUITE_ID",
+        "sectionId": "={{ $json.id }}",
+        "title": "User can reset the password",
+        "additionalFields": {
+          "refs": "JIRA-12",
+          "estimate": "2m"
+        }
+      },
+      "name": "Create Case",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "create-case",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "case",
+        "operation": "update",
+        "id": "={{ $json.id }}",
+        "updateFields": {
+          "title": "User can reset the password by email"
+        }
+      },
+      "name": "Update Case",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "update-case",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "case",
+        "operation": "get",
+        "id": "={{ $json.id }}"
+      },
+      "name": "Get Case",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "get-case",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "case",
+        "operation": "delete",
+        "id": "={{ $json.id }}"
+      },
+      "name": "Delete Case",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "delete-case",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "section",
+        "operation": "delete",
+        "id": "={{ $('Create Section').item.json.id }}"
+      },
+      "name": "Delete Section",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "delete-section",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Section": {
+      "main": [
+        [
+          {
+            "node": "Create Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Case": {
+      "main": [
+        [
+          {
+            "node": "Update Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Case": {
+      "main": [
+        [
+          {
+            "node": "Get Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Case": {
+      "main": [
+        [
+          {
+            "node": "Delete Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Case": {
+      "main": [
+        [
+          {
+            "node": "Delete Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

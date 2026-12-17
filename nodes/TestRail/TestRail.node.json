@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-testrail.testRail",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Development", "Productivity"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/oskerine/n8n-nodes-testrail#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/oskerine/n8n-nodes-testrail#readme"
+			}
+		]
+	}
+}

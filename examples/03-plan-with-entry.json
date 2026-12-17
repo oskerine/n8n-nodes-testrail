@@ -1,0 +1,129 @@
+{
+  "name": "TestRail: plan with a run",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "resource": "plan",
+        "operation": "create",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_PROJECT_ID"
+        },
+        "name": "Release 2.4",
+        "additionalFields": {}
+      },
+      "name": "Create Plan",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "id": "create-plan",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "plan",
+        "operation": "addEntry",
+        "id": "={{ $json.id }}",
+        "suiteIdNumber": 0,
+        "additionalFields": {
+          "name": "Smoke",
+          "include_all": true
+        }
+      },
+      "name": "Add Entry",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        400,
+        0
+      ],
+      "id": "add-entry",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "plan",
+        "operation": "close",
+        "id": "={{ $('Create Plan').item.json.id }}"
+      },
+      "name": "Close Plan",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "close-plan",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Plan": {
+      "main": [
+        [
+          {
+            "node": "Add Entry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Entry": {
+      "main": [
+        [
+          {
+            "node": "Close Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

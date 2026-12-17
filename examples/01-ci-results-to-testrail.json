@@ -1,0 +1,225 @@
+{
+  "name": "TestRail: report CI results in bulk",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "start"
+    },
+    {
+      "parameters": {
+        "resource": "run",
+        "operation": "create",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_PROJECT_ID"
+        },
+        "name": "=CI build {{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+        "additionalFields": {
+          "include_all": true
+        }
+      },
+      "name": "Create Run",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        200,
+        0
+      ],
+      "id": "create-run",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r",
+              "name": "results",
+              "type": "array",
+              "value": "={{ [ { caseId: YOUR_CASE_ID_1, passed: true, ms: 1200, log: \"Login works\" }, { caseId: YOUR_CASE_ID_2, passed: false, ms: 3400, log: \"Timeout on submit\" } ] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Test Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        0
+      ],
+      "id": "test-report",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "name": "One Item Per Test",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        600,
+        0
+      ],
+      "id": "one-item-per-test"
+    },
+    {
+      "parameters": {
+        "resource": "result",
+        "operation": "addManyForCases",
+        "runId": "={{ $('Create Run').item.json.id }}",
+        "caseId": "={{ $json.caseId }}",
+        "statusId": "={{ $json.passed ? 'passed' : 'failed' }}",
+        "additionalFields": {
+          "comment": "={{ $json.log }}",
+          "elapsed": "={{ Math.max(1, Math.round($json.ms / 1000)) + 's' }}",
+          "version": "1.0.0"
+        }
+      },
+      "name": "Add Results",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "add-results",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "result",
+        "operation": "getForRun",
+        "runId": "={{ $('Create Run').item.json.id }}",
+        "returnAll": true
+      },
+      "name": "Read Results",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ],
+      "id": "read-results",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "run",
+        "operation": "close",
+        "id": "={{ $('Create Run').item.json.id }}"
+      },
+      "name": "Close Run",
+      "type": "n8n-nodes-testrail.testRail",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "close-run",
+      "credentials": {
+        "testRailApi": {
+          "name": "TestRail account"
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Create Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Run": {
+      "main": [
+        [
+          {
+            "node": "Test Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Report": {
+      "main": [
+        [
+          {
+            "node": "One Item Per Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item Per Test": {
+      "main": [
+        [
+          {
+            "node": "Add Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Results": {
+      "main": [
+        [
+          {
+            "node": "Read Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Results": {
+      "main": [
+        [
+          {
+            "node": "Close Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
