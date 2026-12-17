@@ -180,10 +180,18 @@ export class TestRailClient {
 		return this.get<Entity[]>('get_templates/' + enc(projectId));
 	}
 	async users(projectId?: number | string): Promise<Entity[]> {
-		const body = await this.get<unknown>(projectId ? 'get_users/' + enc(projectId) : 'get_users');
-		return (
-			Array.isArray(body) ? body : (((body as Record<string, unknown>)?.users as Entity[]) ?? [])
-		) as Entity[];
+		const list = async (ep: string) => {
+			const body = await this.get<unknown>(ep);
+			return (
+				Array.isArray(body) ? body : (((body as Record<string, unknown>)?.users as Entity[]) ?? [])
+			) as Entity[];
+		};
+		if (projectId) {
+			// Users explicitly assigned to the project; empty when the project has no per-project user list
+			const projectUsers = await list('get_users/' + enc(projectId)).catch(() => [] as Entity[]);
+			if (projectUsers.length) return projectUsers;
+		}
+		return list('get_users').catch(() => [] as Entity[]);
 	}
 	currentUser() {
 		return this.get<Entity>('get_current_user');

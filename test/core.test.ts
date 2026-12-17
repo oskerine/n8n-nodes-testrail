@@ -149,3 +149,18 @@ describe('TestRailClient', () => {
 		expect(calls[0]).toMatchObject({ method: 'POST', endpoint: 'add_results_for_cases/3' });
 	});
 });
+
+describe('users picker', () => {
+	it('falls back to all users when the project has no per-project user list', async () => {
+		const { t, calls } = fake((req) => ({
+			body: req.endpoint === 'get_users/1' ? { users: [] } : { users: [{ id: 1, name: 'A' }] },
+		}));
+		expect(await new TestRailClient(t).users(1)).toEqual([{ id: 1, name: 'A' }]);
+		expect(calls.map((c) => c.endpoint)).toEqual(['get_users/1', 'get_users']);
+	});
+	it('uses the project user list when it is not empty', async () => {
+		const { t, calls } = fake(() => ({ body: [{ id: 2, name: 'B' }] }));
+		expect(await new TestRailClient(t).users(1)).toEqual([{ id: 2, name: 'B' }]);
+		expect(calls).toHaveLength(1);
+	});
+});
