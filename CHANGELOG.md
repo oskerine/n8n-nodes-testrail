@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Add Many for Cases** now splits inputs larger than 250 results per run into multiple `add_results_for_cases` requests, matching TestRail's per-request limit, and returns all created results in order.
+
 ## 0.1.1 (2026-12-17)
 
 - Fixed the users picker, which was empty for projects without a per-project user list; it now falls back to all users.

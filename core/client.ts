@@ -9,6 +9,8 @@ export interface ClientOptions {
 }
 
 const PAGE = 250;
+/** TestRail accepts at most 250 results per add_results_for_cases request. */
+export const RESULTS_PER_REQUEST = 250;
 
 export class TestRailClient {
 	private readonly sleep: (ms: number) => Promise<unknown>;
@@ -131,8 +133,19 @@ export class TestRailClient {
 		return this.post<Entity>('add_result_for_case/' + enc(runId) + '/' + enc(caseId), result);
 	}
 
-	addResultsForCases(runId: number | string, results: Array<Record<string, unknown>>) {
-		return this.post<Entity[]>('add_results_for_cases/' + enc(runId), { results });
+	async addResultsForCases(
+		runId: number | string,
+		results: Array<Record<string, unknown>>,
+	): Promise<Entity[]> {
+		const out: Entity[] = [];
+		for (let start = 0; start < results.length; start += RESULTS_PER_REQUEST) {
+			const batch = await this.post<Entity[]>(
+				'add_results_for_cases/' + enc(runId),
+				{ results: results.slice(start, start + RESULTS_PER_REQUEST) },
+			);
+			out.push(...(Array.isArray(batch) ? batch : []));
+		}
+		return out;
 	}
 
 	getResults(testId: number | string, filters: TransportRequest['params'] = {}, limit?: number) {

@@ -148,6 +148,16 @@ describe('TestRailClient', () => {
 		expect(r).toHaveLength(2);
 		expect(calls[0]).toMatchObject({ method: 'POST', endpoint: 'add_results_for_cases/3' });
 	});
+	it('splits large bulk result sets into requests of at most 250 per run', async () => {
+		const { t, calls } = fake((req) => ({
+			body: (req.body as { results: unknown[] }).results.map((_, k) => ({ id: k })),
+		}));
+		const input = Array.from({ length: 251 }, (_, i) => ({ case_id: i + 1, status_id: 1 }));
+		const r = await new TestRailClient(t).addResultsForCases(3, input);
+		expect(r).toHaveLength(251);
+		expect(calls.map((c) => (c.body as { results: unknown[] }).results.length)).toEqual([250, 1]);
+		expect(calls.every((c) => c.endpoint === 'add_results_for_cases/3')).toBe(true);
+	});
 });
 
 describe('users picker', () => {

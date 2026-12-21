@@ -59,7 +59,7 @@ export class TestRail implements INodeType {
 			throw new NodeOperationError(this.getNode(), error as Error, { itemIndex });
 		};
 
-		// Bulk: all items become one add_results_for_cases call per run
+		// Bulk: all items become add_results_for_cases calls per run (client batches 250 per request)
 		if (resource === 'result' && operation === 'addManyForCases') {
 			const groups = new Map<number, Array<{ i: number; body: Record<string, unknown> }>>();
 			for (let i = 0; i < items.length; i++) {

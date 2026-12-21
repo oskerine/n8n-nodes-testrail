@@ -40,7 +40,7 @@ The node can only see the projects that user can see. TestRail Cloud limits API 
 
 | Resource | Operations |
 | --- | --- |
-| Result | **Add Many for Cases** (one bulk request per run), Add for Case, Add (by test), Get Many for Test, Get Many for Case, Get Many for Run |
+| Result | **Add Many for Cases** (bulk requests, 250 results per request), Add for Case, Add (by test), Get Many for Test, Get Many for Case, Get Many for Run |
 | Run | Create, Get, Get Many, Update, Close, Delete |
 | Case | Create, Get, Get Many, Update, Delete |
 | Plan | Create, Get, Get Many, Update, Add Entry, Close, Delete |
@@ -59,6 +59,7 @@ Details:
 - **Custom Fields (JSON)** sets any custom field by its system name, e.g. `{"custom_automation_type": 1}`.
 - Date filters and fields (Created After, Due On…) are converted to the Unix timestamps TestRail expects.
 - **Get Many** pages through results (250 per page) with **Return All** or a **Limit**.
+- **Add Many for Cases** sends at most 250 results per request per run and returns all created results in input order.
 - **Simplify** (cases, runs, tests, plans) returns at most 10 key fields. Turn it off for the raw TestRail object.
 - Delete operations return `{ "deleted": true }`.
 
@@ -69,7 +70,7 @@ Details:
 1. **Webhook** (or a GitHub/GitLab trigger) receives your test report.
 2. **TestRail → Run → Create** with a name such as `CI #{{ $json.build }}` and *Include All Cases* off plus *Case IDs*, or on.
 3. Split the report into one item per test (**Split Out** node), with a case ID and a passed flag.
-4. **TestRail → Result → Add Many for Cases**: Run ID `{{ $('Create Run').item.json.id }}`, Case ID `{{ $json.caseId }}`, Status `{{ $json.passed ? 'passed' : 'failed' }}`, Comment and Elapsed from the report. All items go in one API call.
+4. **TestRail → Result → Add Many for Cases**: Run ID `{{ $('Create Run').item.json.id }}`, Case ID `{{ $json.caseId }}`, Status `{{ $json.passed ? 'passed' : 'failed' }}`, Comment and Elapsed from the report. Inputs up to 250 results are sent in one API call per run; larger inputs are split into multiple 250-result requests for that run.
 5. **TestRail → Run → Close**, then post `passed_count` / `failed_count` to Slack.
 
 **Keep cases in sync**: on a new Jira story, create a case in a section with `refs` set to the issue key.
