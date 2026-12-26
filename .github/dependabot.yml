@@ -7,6 +7,14 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # typescript-eslint (via @n8n/node-cli) supports typescript <6.1; 6.x breaks typecheck/build
+      # (moduleResolution=node10) and 7.x also crashes n8n-node lint.
+      - dependency-name: typescript
+        versions: [">=6.0.0"]
+      # Keep eslint on 9.x until @n8n/node-cli's lint stack fully supports ESLint 10.
+      - dependency-name: eslint
+        versions: [">=10.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
