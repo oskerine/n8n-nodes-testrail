@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-29)
+
+- Republished from GitHub Actions with npm provenance. No functional changes.
+
 ## 0.1.2 (2026-12-24)
 
 - **Add Many for Cases** now splits inputs larger than 250 results per run into multiple `add_results_for_cases` requests, matching TestRail's per-request limit, and returns all created results in order.
